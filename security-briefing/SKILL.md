@@ -8,8 +8,6 @@ argument-hint: "optional: <Zeitraum>"
 
 Erstelle eine Übersicht zu Security News und Schwachstellen. Schreibe auf Deutsch und schreibe humorvoll trotz ernsten Themen. CVE-IDs, Produktnamen und Fachbegriffe bleiben im Original.
 
-Diese Datei ist maßgeblich (Version v2, Stand: 08.12.2026). Weitere Kopien (z. B. unter `~/.config/opencode/skills/security-briefing/`) sind daraus zu synchronisieren.
-
 ## 1. Zeitraum festlegen
 - Zeitzone: Europe/Zurich — gilt für alle Zeitraumgrenzen, die Montag-Regel und die "Stand:"-Zeile im Titel.
 - Kein Zeitraum genannt oder "das Neueste": die letzten 24 Stunden. Ist der Briefing-Tag ein Montag (Europe/Zurich): ab Freitag 00:00 Uhr.
@@ -26,7 +24,7 @@ Diese Datei ist maßgeblich (Version v2, Stand: 08.12.2026). Weitere Kopien (z. 
 ## 2. Quellen (Seiten wirklich öffnen, nicht nur Suchtreffer verwenden)
 1. CISA KEV: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 2. NVD für CVSS und betroffene Versionen: https://nvd.nist.gov/vuln/detail/<CVE-ID>
-3. Fachpresse: BleepingComputer, The Hacker News, SecurityWeek, heise Security
+3. Fachpresse: The Hacker News, SecurityWeek, heise Security
 Hinweise auf öffentliche Exploits: Hersteller- und KEV-Angaben, Exploit-DB, glaubwürdige Fachpresse.
 
 Quellen-Ausfall:
@@ -40,7 +38,6 @@ Quellen-Ausfall:
 - **The Hacker News:** `webfetch` liefert fast nur Navigations-Boilerplate — stattdessen `curl -sL -A "$UA" https://thehackernews.com/ -o /tmp/opencode/thn1.html` cachen (bei Bedarf Folgeseite über "Older Posts"). Artikeldaten mappen: `grep -oE '(Dec|Nov) [0-9]{2}, 2026' /tmp/opencode/thn1.html`. Einzelartikel als Fliesstext (Selektoren wie `class="post-body"` greifen NICHT): `curl -sL -A "$UA" <ARTIKEL-URL> | perl -0777 -pe 's/<script.*?<\/script>//gs; s/<style.*?<\/style>//gs; s/<[^>]+>/ /gs; s/&nbsp;/ /g; s/&amp;/&/g; s/\s+/ /gs' | grep -oE '.{0,80}CVE-[0-9]{4}-[0-9]+.{0,1500}'`.
 - **heise:** nur der Allgeims-Feed funktioniert (`https://www.heise.de/rss/heise-atom.xml`); security-spezifische Feeds (`heise-security-atom.xml`, `heise-security.rdf`, `/security/feed/`) liefern 404. Einträge mit Titel/Datum/Link pairen: `curl -sL -A "$UA" https://www.heise.de/rss/heise-atom.xml | perl -0777 -ne 'while(/<entry>(.*?)<\/entry>/gs){$e=$1;($t)=$e=~/<title[^>]*>(.*?)<\/title>/s;($l)=$e=~/<link[^>]*href="([^"]+)"/s;($p)=$e=~/<published>(.*?)<\/published>/s;$t=~s/<!\[CDATA\[|\]\]>//g;print "$p | $t | $l\n";}' | grep -iE 'cve|sicherheits|luecke|lücke|hacker|angriff|ransomware|zero-day|malware|cyber'`.
 - **SecurityWeek:** per `webfetch` öffnen (curl-Selektoren wie `td-post-content` liefern nichts); viel Navigations-Boilerplate erwarten, der Artikeltext steht in der Mitte.
-- **BleepingComputer:** HTTP 403 ist zu erwarten — einmal gemäß "Quellen-Ausfall" wiederholen, dann auf Alternativen (BSI/EU KEV) wechseln, keine weiteren Versuche.
 
 ## 3. Relevanz einstufen
 - **A – Betrifft unsere Systeme:** Das Produkt steht auf der Systemliste, unabhängig vom Score und unabhängig vom Veröffentlichungsalter der CVE (Kategorie A folgt nicht dem New-CVE-Focus — der Patch-Stand der eigenen Systeme ist entscheidend). Ist die betroffene Version unklar, als "möglicherweise betroffen – Version prüfen" kennzeichnen.
@@ -86,4 +83,3 @@ Reihenfolge (jeden Schritt nach `/tmp/opencode/` cachen und mit jq/grep/perl an 
 7. Assemblen: Ampel (§5-Trigger), A (nur mit Systemliste), B (Sortierung + Tie-Break §4), C, Unsicherheiten.
 
 - MSRC SUG API (Microsoft): https://api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability/<CVE-ID> — liefert `baseScore`, `vectorString`, `exploited` und Mitigations-Hinweise; Quelle für den CVSS-Wert des Herstellers, wenn die NVD die CVE noch nicht bewertet hat.
-- Erfahrene Quellen-Lagen (kann sich ändern): The Hacker News und SecurityWeek sind abrufbar (Rezepte oben); heise nur über den Allgeims-Feed; BleepingComputer liefert häufig HTTP 403 — dann gemäß "Quellen-Ausfall" vorgehen.
